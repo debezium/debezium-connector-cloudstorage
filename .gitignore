@@ -41,15 +41,3 @@ jenkins-jobs/docker/artifact-server/plugins
 # AI assistant configuration (local only, not for version control)
 .bob/
 .superpowers/
-
-testing/
-# AWS credentials for testing (never commit)
-testing/.env.aws
-# GCS credentials (never commit)
-testing/.env.gcs
-testing/gcs-credentials.json
-# Downloaded S3/GCS test data
-testing/s3-download-*/
-testing/gcs-download-*/
-# Assembled JARs for Docker testing
-testing/lib/

@@ -1,0 +1,4 @@
+io.debezium.connector.cloudstorage.format.jsonl.JsonlFormatSerializerProvider
+io.debezium.connector.cloudstorage.format.raw.RawFormatSerializerProvider
+io.debezium.connector.cloudstorage.format.csv.CsvFormatSerializerProvider
+io.debezium.connector.cloudstorage.format.xml.XmlFormatSerializerProvider

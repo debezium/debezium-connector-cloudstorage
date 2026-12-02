@@ -1,0 +1,3 @@
+io.debezium.connector.cloudstorage.compression.extras.ZstdCompressionCodec$Provider
+io.debezium.connector.cloudstorage.compression.extras.SnappyCompressionCodec$Provider
+io.debezium.connector.cloudstorage.compression.extras.Bzip2CompressionCodec$Provider
