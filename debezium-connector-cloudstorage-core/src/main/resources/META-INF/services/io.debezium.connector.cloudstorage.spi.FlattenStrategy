@@ -1,0 +1,2 @@
+io.debezium.connector.cloudstorage.flatten.BracketDotFlattenStrategy
+io.debezium.connector.cloudstorage.flatten.UnderscoreFlattenStrategy
