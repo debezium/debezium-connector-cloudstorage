@@ -131,9 +131,18 @@ public final class ConnectSchemaToOrcConverter {
                 ((LongColumnVector) col).vector[row] = ((Short) value).longValue();
                 break;
             case INT32:
+                if (org.apache.kafka.connect.data.Date.LOGICAL_NAME.equals(fieldSchema.name())) {
+                    value = org.apache.kafka.connect.data.Date.fromLogical(fieldSchema, (java.util.Date) value);
+                }
+                else if (org.apache.kafka.connect.data.Time.LOGICAL_NAME.equals(fieldSchema.name())) {
+                    value = org.apache.kafka.connect.data.Time.fromLogical(fieldSchema, (java.util.Date) value);
+                }
                 ((LongColumnVector) col).vector[row] = ((Integer) value).longValue();
                 break;
             case INT64:
+                if (org.apache.kafka.connect.data.Timestamp.LOGICAL_NAME.equals(fieldSchema.name())) {
+                    value = org.apache.kafka.connect.data.Timestamp.fromLogical(fieldSchema, (java.util.Date) value);
+                }
                 ((LongColumnVector) col).vector[row] = (Long) value;
                 break;
             case FLOAT32:
@@ -151,6 +160,12 @@ public final class ConnectSchemaToOrcConverter {
             case BYTES:
                 if (value instanceof byte[]) {
                     byte[] bytes = (byte[]) value;
+                    ((BytesColumnVector) col).setRef(row, bytes, 0, bytes.length);
+                }
+                else if (value instanceof java.nio.ByteBuffer) {
+                    java.nio.ByteBuffer buffer = ((java.nio.ByteBuffer) value).duplicate();
+                    byte[] bytes = new byte[buffer.remaining()];
+                    buffer.get(bytes);
                     ((BytesColumnVector) col).setRef(row, bytes, 0, bytes.length);
                 }
                 else {

@@ -121,12 +121,13 @@ public class CloudstorageSinkConnectorTask extends SinkTask {
             return Map.of();
         }
 
-        // Force flush remaining buffered records and all open files
-        changeEventSink.forceFlush();
+        // Flush remaining buffered records and rotate files whose triggers fired
         changeEventSink.flushAll();
 
-        // Return only offsets from completed (rotated) files
-        return storageWriter.committedOffsets();
+        // Return only offsets from completed (rotated) files for partitions still assigned to this task
+        Map<TopicPartition, OffsetAndMetadata> committed = new java.util.HashMap<>(storageWriter.committedOffsets());
+        committed.keySet().retainAll(currentOffsets.keySet());
+        return committed;
     }
 
     @Override

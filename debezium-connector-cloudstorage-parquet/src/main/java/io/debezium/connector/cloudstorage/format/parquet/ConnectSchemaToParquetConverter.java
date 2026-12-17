@@ -118,7 +118,10 @@ public final class ConnectSchemaToParquetConverter {
                 || "io.debezium.time.MicroTimestamp".equals(schemaName)
                 || "org.apache.kafka.connect.data.Timestamp".equals(schemaName)) {
             return Types.primitive(PrimitiveType.PrimitiveTypeName.INT64, repetition)
-                    .as(LogicalTypeAnnotation.timestampType(true, LogicalTypeAnnotation.TimeUnit.MILLIS))
+                    .as(LogicalTypeAnnotation.timestampType(true,
+                            "io.debezium.time.MicroTimestamp".equals(schemaName)
+                                    ? LogicalTypeAnnotation.TimeUnit.MICROS
+                                    : LogicalTypeAnnotation.TimeUnit.MILLIS))
                     .named(name);
         }
         if ("io.debezium.time.NanoTimestamp".equals(schemaName)) {

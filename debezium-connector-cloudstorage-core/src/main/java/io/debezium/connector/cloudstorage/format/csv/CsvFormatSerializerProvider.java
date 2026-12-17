@@ -49,13 +49,9 @@ public class CsvFormatSerializerProvider implements FormatSerializerProvider {
     }
 
     private FlattenStrategy createFlattenStrategy(String strategyName) {
-        // For now, we only support bracket-dot strategy
-        // Additional strategies can be added via ServiceLoader in the future
-        if ("bracket-dot".equalsIgnoreCase(strategyName)) {
-            return new BracketDotFlattenStrategy();
+        if ("underscore".equalsIgnoreCase(strategyName)) {
+            return new io.debezium.connector.cloudstorage.flatten.UnderscoreFlattenStrategy();
         }
-
-        // Default to bracket-dot if unknown strategy
         return new BracketDotFlattenStrategy();
     }
 }

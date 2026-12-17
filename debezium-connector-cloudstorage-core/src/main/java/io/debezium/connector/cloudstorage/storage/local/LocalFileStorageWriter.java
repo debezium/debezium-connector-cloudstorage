@@ -70,10 +70,13 @@ public class LocalFileStorageWriter implements StorageWriter {
     @Override
     public void open(WriteMetadata metadata) {
         try {
-            Path dir = baseDir.resolve(metadata.partitionPath());
+            Path normalizedBaseDir = baseDir.toAbsolutePath().normalize();
+            Path dir = normalizedBaseDir.resolve(metadata.partitionPath()).normalize();
+            Path filePath = dir.resolve(metadata.fileName()).normalize();
+            if (!dir.startsWith(normalizedBaseDir) || !filePath.startsWith(normalizedBaseDir)) {
+                throw new IllegalArgumentException("Target path must remain within the storage base directory: " + filePath);
+            }
             Files.createDirectories(dir);
-
-            Path filePath = dir.resolve(metadata.fileName());
 
             if (Files.exists(filePath)) {
                 LOGGER.warn("Existing file detected during open (possible crash recovery): {}", filePath);
@@ -126,19 +129,19 @@ public class LocalFileStorageWriter implements StorageWriter {
         try {
             long bytesWritten = 0;
 
-            if (!file.headerWritten) {
-                Optional<byte[]> header = file.formatSerializer.header();
-                if (header.isPresent()) {
-                    file.outputStream.write(header.get());
-                    bytesWritten += header.get().length;
-                }
-                file.headerWritten = true;
-            }
-
             int recordsWritten = 0;
             Map<TopicPartition, OffsetAndMetadata> resultOffsets = new HashMap<>();
             for (DebeziumSinkRecord record : records) {
                 byte[] serialized = file.formatSerializer.serialize(record);
+
+                if (!file.headerWritten) {
+                    Optional<byte[]> header = file.formatSerializer.header();
+                    if (header.isPresent()) {
+                        file.outputStream.write(header.get());
+                        bytesWritten += header.get().length;
+                    }
+                    file.headerWritten = header.isPresent() || serialized.length > 0;
+                }
 
                 // Always track offsets so filtered records are not reprocessed on restart
                 TopicPartition tp = new TopicPartition(record.topicName(), record.partition());
@@ -148,6 +151,11 @@ public class LocalFileStorageWriter implements StorageWriter {
                 if (serialized.length > 0) {
                     file.outputStream.write(serialized);
                     bytesWritten += serialized.length;
+                    recordsWritten++;
+                }
+                else if (!file.formatSerializer.supportsStreaming()) {
+                    // Buffered formats (Parquet/ORC) only emit bytes in footer(); still count the record
+                    // so that record-count, idle and timestamp rotation triggers advance
                     recordsWritten++;
                 }
             }

@@ -10,9 +10,8 @@ import org.apache.kafka.connect.sink.SinkRecord;
 import io.debezium.bindings.kafka.KafkaDebeziumSinkRecord;
 
 /**
- * Sink record binding that additionally supports primitive record keys under
- * {@code primary.key.mode=record_key} by wrapping them in a synthetic single-field struct, so
- * the deduplicating buffer can key on them; the shared binding supports only struct keys there.
+ * Kafka Connect sink record binding for the Cloud Storage connector.
+ * Delegates key and value handling to {@link KafkaDebeziumSinkRecord}.
  *
  */
 public class CloudstorageSinkRecord extends KafkaDebeziumSinkRecord {

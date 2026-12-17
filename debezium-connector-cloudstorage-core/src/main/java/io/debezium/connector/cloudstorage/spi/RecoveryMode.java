@@ -36,17 +36,18 @@ public enum RecoveryMode {
      * Parses a string value into a RecoveryMode.
      *
      * @param value the string value (case-insensitive)
-     * @return the matching RecoveryMode, defaults to OVERWRITE if not recognized
+     * @return the matching RecoveryMode, defaults to OVERWRITE if the value is null or blank
+     * @throws IllegalArgumentException if the value is not a recognized recovery mode
      */
     public static RecoveryMode parse(String value) {
-        if (value == null) {
+        if (value == null || value.isBlank()) {
             return OVERWRITE;
         }
         for (RecoveryMode mode : values()) {
-            if (mode.name().equalsIgnoreCase(value)) {
+            if (mode.name().equalsIgnoreCase(value.trim())) {
                 return mode;
             }
         }
-        return OVERWRITE;
+        throw new IllegalArgumentException("Unknown recovery.mode '" + value + "'; expected one of: overwrite, skip, fail");
     }
 }

@@ -99,9 +99,10 @@ public class GcsStorageWriterProvider implements StorageWriterProvider {
             // Explicit credentials (optional — falls back to Application Default Credentials)
             String credentialsPath = config.get(CONFIG_GCS_CREDENTIALS_PATH);
             if (credentialsPath != null && !credentialsPath.isEmpty()) {
-                GoogleCredentials credentials = ServiceAccountCredentials
-                        .fromStream(new FileInputStream(credentialsPath));
-                builder.setCredentials(credentials);
+                try (FileInputStream credentialsStream = new FileInputStream(credentialsPath)) {
+                    GoogleCredentials credentials = ServiceAccountCredentials.fromStream(credentialsStream);
+                    builder.setCredentials(credentials);
+                }
             }
 
             return builder.build().getService();
